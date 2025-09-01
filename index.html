@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Aplikasi Pengolah Kata - SMK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'dark-bg': '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-dark-bg text-gray-900 dark:text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-primary mb-2">Kuis Aplikasi Pengolah Kata</h1>
+            <p class="text-lg text-gray-600 dark:text-gray-300">Khusus SMK - Tingkat HOTS</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="space-y-6">
+            <!-- Form Data Siswa -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-semibold mb-4 text-center">Data Siswa</h2>
+                <div class="max-w-md mx-auto space-y-4">
+                    <div>
+                        <label for="studentName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nama Lengkap:</label>
+                        <input type="text" id="studentName" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white" placeholder="Masukkan nama lengkap Anda" required>
+                    </div>
+                    <div>
+                        <label for="studentClass" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kelas:</label>
+                        <input type="text" id="studentClass" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white" placeholder="Contoh: XII RPL 1" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Petunjuk Kuis -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-semibold mb-4 text-center">Petunjuk Kuis</h2>
+                <ul class="text-left space-y-2 text-gray-700 dark:text-gray-300 max-w-2xl mx-auto">
+                    <li>• Bank soal berisi 40 pertanyaan, Anda akan mengerjakan 20 soal yang dipilih secara acak</li>
+                    <li>• Tipe soal: Pilihan Ganda (A-E), Menjodohkan, dan Benar/Salah</li>
+                    <li>• Semua soal berbasis HOTS (Higher Order Thinking Skills)</li>
+                    <li>• Waktu pengerjaan: 30 menit</li>
+                    <li>• Setiap soal memiliki bobot nilai yang sama</li>
+                    <li>• Pastikan nama dan kelas sudah diisi dengan benar sebelum memulai</li>
+                </ul>
+            </div>
+
+            <div class="text-center">
+                <button id="startBtn" class="bg-primary hover:bg-purple-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">
+                    Mulai Kuis
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="hidden">
+            <!-- Timer -->
+            <div class="bg-primary text-white rounded-lg p-4 mb-6 flex justify-between items-center">
+                <span class="font-semibold">Waktu Tersisa: <span id="timer">30:00</span></span>
+                <span class="font-semibold">Soal <span id="currentQuestion">1</span> dari 20</span>
+            </div>
+
+            <!-- Question Container -->
+            <div id="questionContainer" class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6 mb-6">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex justify-between items-center">
+                <button id="prevBtn" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 disabled:opacity-50" disabled>
+                    Sebelumnya
+                </button>
+                <button id="nextBtn" class="bg-primary hover:bg-purple-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                    Selanjutnya
+                </button>
+                <button id="finishBtn" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 hidden">
+                    Selesai
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="hidden text-center">
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-8">
+                <h2 class="text-2xl font-bold mb-4">Hasil Kuis</h2>
+                <div id="scoreDisplay" class="text-4xl font-bold text-primary mb-4"></div>
+                <div id="resultDetails" class="space-y-2 text-gray-700 dark:text-gray-300"></div>
+                <button id="restartBtn" class="bg-primary hover:bg-purple-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300 mt-6">
+                    Mulai Ulang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-primary to-purple-700 text-white mt-12">
+        <div class="container mx-auto px-4 py-8">
+            <div class="text-center space-y-4">
+                <!-- School Info -->
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">🏫 SMK PK PASIM Plus Kota Sukabumi</h3>
+                    <div class="flex items-center justify-center space-x-2">
+                        <span class="bg-white text-primary px-3 py-1 rounded-full text-sm font-semibold">📚 Pelajaran Informatika</span>
+                        <span class="bg-white text-primary px-3 py-1 rounded-full text-sm font-semibold">🎓 Kelas X Fase E</span>
+                    </div>
+                </div>
+                
+                <!-- Teacher Info -->
+                <div class="border-t border-purple-300 pt-4">
+                    <p class="text-lg">
+                        <span class="font-semibold">👨‍🏫 Pengampu:</span> 
+                        <span class="text-yellow-200 font-bold">Agus Tryanto, M.Pd</span>
+                    </p>
+                </div>
+                
+                <!-- Educational Message -->
+                <div class="bg-white bg-opacity-20 rounded-lg p-4 max-w-2xl mx-auto">
+                    <p class="text-sm italic">
+                        "Teknologi berubah dengan cepat, tetapi kemampuan berpikir kritis dan problem solving akan selalu relevan. 
+                        Terus belajar, terus berkembang! 🚀"
+                    </p>
+                </div>
+                
+                <!-- Copyright -->
+                <div class="text-xs text-purple-200 pt-4 border-t border-purple-300">
+                    <p>© 2025 Aplikasi Kuis Interaktif | Dikembangkan untuk pembelajaran SMK</p>
+                    <p>💡 Designed with ❤️ for Digital Learning</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Question Bank (40 questions)
+        const questionBank = [
+            // Multiple Choice Questions (20)
+            {
+                type: 'multiple',
+                question: 'Seorang sekretaris perusahaan diminta membuat surat resmi dengan kop surat yang sama untuk 500 klien berbeda. Strategi paling efisien yang dapat digunakan adalah...',
+                options: [
+                    'Menggunakan fitur Mail Merge dengan data source Excel',
+                    'Copy-paste kop surat ke setiap dokumen baru',
+                    'Menggunakan template dan mengetik ulang setiap alamat',
+                    'Menggunakan fitur Find & Replace untuk mengganti nama',
+                    'Membuat 500 file dokumen terpisah secara manual'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam pembuatan laporan penelitian, bagaimana cara terbaik mengatur hierarki heading agar dapat generate Table of Contents secara otomatis?',
+                options: [
+                    'Menggunakan Heading Styles (Heading 1, 2, 3) secara konsisten',
+                    'Menggunakan Bold dan Italic untuk membedakan level',
+                    'Mengatur font size berbeda untuk setiap level',
+                    'Menggunakan bullets dan numbering saja',
+                    'Mengetik manual dengan spasi yang berbeda'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Sebuah dokumen 100 halaman mengalami masalah formatting yang tidak konsisten. Langkah paling efektif untuk standardisasi adalah...',
+                options: [
+                    'Menggunakan Styles and Formatting untuk apply format seragam',
+                    'Select all dan apply formatting secara bersamaan',
+                    'Mengedit setiap halaman satu per satu',
+                    'Copy format dari halaman pertama ke semua halaman',
+                    'Menggunakan Format Painter di setiap paragraf'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Untuk dokumen kolaboratif yang dikerjakan oleh 5 orang tim, fitur mana yang paling tepat untuk tracking perubahan?',
+                options: [
+                    'Track Changes dengan Compare Documents',
+                    'Comments dan Highlighting saja',
+                    'Save as dengan nama file berbeda',
+                    'Print dan edit manual kemudian retype',
+                    'Email draft bolak-balik antar anggota tim'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam membuat dokumen dengan banyak cross-reference, bagaimana cara memastikan referensi tetap update otomatis?',
+                options: [
+                    'Menggunakan Cross-reference dan Bookmark features',
+                    'Mengetik nomor halaman secara manual',
+                    'Menggunakan hyperlink internal saja',
+                    'Copy-paste nomor halaman dari Table of Contents',
+                    'Menggunakan Find & Replace untuk update nomor'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Sebuah dokumen legal memerlukan watermark yang berbeda di setiap section. Bagaimana implementasi terbaik?',
+                options: [
+                    'Menggunakan Section Breaks dengan different headers/footers',
+                    'Insert watermark di setiap halaman secara manual',
+                    'Menggunakan Text Box dengan transparency',
+                    'Print dokumen dan scan ulang dengan watermark',
+                    'Menggunakan Background image yang berbeda'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Untuk optimasi file size dokumen dengan banyak gambar, strategi mana yang paling efektif tanpa mengurangi kualitas visual signifikan?',
+                options: [
+                    'Compress Pictures dengan setting "Print" quality',
+                    'Convert semua gambar ke format BMP',
+                    'Resize gambar menjadi ukuran minimum',
+                    'Hapus semua gambar dan ganti dengan deskripsi text',
+                    'Save dokumen dalam format RTF'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam pembuatan form digital yang dapat diisi, fitur mana yang harus dikombinasikan untuk hasil optimal?',
+                options: [
+                    'Content Controls dengan Form Protection',
+                    'Table dengan merged cells saja',
+                    'Text boxes tanpa protection',
+                    'Underline spaces untuk diisi manual',
+                    'Comments untuk instruksi pengisian'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Sebuah perusahaan memerlukan template dokumen yang dapat mencegah editing di bagian tertentu. Solusi terbaik adalah...',
+                options: [
+                    'Document Protection dengan restricted areas',
+                    'Save as PDF untuk semua dokumen',
+                    'Menggunakan password untuk seluruh dokumen',
+                    'Print dan scan dokumen menjadi image',
+                    'Menggunakan Read-only file attribute'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Untuk dokumen dengan kompleksitas tinggi (grafik, tabel, footnotes), format file mana yang memberikan kompatibilitas terbaik?',
+                options: [
+                    'DOCX dengan compatibility mode enabled',
+                    'DOC versi lama untuk semua platform',
+                    'PDF untuk semua distribusi',
+                    'RTF untuk maksimum compatibility',
+                    'HTML untuk web-based viewing'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam analisis dokumen besar, bagaimana cara efektif melakukan pencarian content yang kompleks?',
+                options: [
+                    'Advanced Find dengan Regular Expressions',
+                    'Ctrl+F dengan keyword sederhana',
+                    'Scroll manual melalui seluruh dokumen',
+                    'Export ke text dan search dengan notepad',
+                    'Print dokumen dan highlight manual'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Untuk automatisasi repetitive tasks dalam document processing, feature mana yang paling powerful?',
+                options: [
+                    'Macros dengan VBA programming',
+                    'Quick Access Toolbar customization',
+                    'Keyboard shortcuts saja',
+                    'Templates dengan boilerplate text',
+                    'AutoCorrect entries'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Sebuah dokumen akademik memerlukan citation style yang konsisten. Pendekatan terbaik adalah...',
+                options: [
+                    'Reference Manager integration dengan citation styles',
+                    'Manual typing semua citations',
+                    'Copy-paste dari internet sources',
+                    'Menggunakan footnotes untuk semua references',
+                    'Membuat daftar pustaka di dokumen terpisah'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam troubleshooting dokumen yang corrupt, langkah diagnosis pertama yang tepat adalah...',
+                options: [
+                    'Open and Repair function dalam File menu',
+                    'Restart aplikasi dan coba buka lagi',
+                    'Delete dan recreate dokumen dari awal',
+                    'Convert ke format lain kemudian convert kembali',
+                    'Copy content ke notepad dan paste ke dokumen baru'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Untuk optimasi workflow dalam team environment, setting mana yang paling kritikal?',
+                options: [
+                    'AutoSave dengan cloud sync enabled',
+                    'Manual save setiap 5 menit',
+                    'Local backup di multiple drives',
+                    'Email attachments untuk sharing',
+                    'Print hard copies untuk backup'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam pembuatan dokumen dengan multiple languages, challenge utama dan solusinya adalah...',
+                options: [
+                    'Language detection dan proofing tools configuration',
+                    'Menggunakan font Unicode untuk semua text',
+                    'Separate documents untuk setiap bahasa',
+                    'Manual spell checking tanpa tools',
+                    'Translate semua ke satu bahasa saja'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Untuk dokumen yang memerlukan digital signature, persyaratan teknis utama adalah...',
+                options: [
+                    'Certificate-based digital ID dengan encryption',
+                    'Password protection saja',
+                    'Scan tanda tangan fisik ke dokumen',
+                    'Watermark dengan nama penandatangan',
+                    'Email confirmation dari penandatangan'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam version control untuk dokumen penting, strategy mana yang paling reliable?',
+                options: [
+                    'Combine Track Changes dengan Document Comparison',
+                    'Save dengan timestamp di filename',
+                    'Manual backup di folder berbeda',
+                    'Print setiap versi untuk arsip',
+                    'Email backup ke diri sendiri'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Untuk accessibility compliance (WCAG), feature mana yang harus dioptimalkan dalam dokumen?',
+                options: [
+                    'Alt text untuk images dan proper heading structure',
+                    'Font size besar untuk semua text',
+                    'High contrast colors saja',
+                    'Audio narration untuk semua content',
+                    'Simplified language tanpa technical terms'
+                ],
+                correct: 0
+            },
+            {
+                type: 'multiple',
+                question: 'Dalam migrasi dari legacy document systems, prioritas utama adalah...',
+                options: [
+                    'Format preservation dengan metadata integrity',
+                    'Converting semua ke PDF format',
+                    'Retyping semua dokumen dari awal',
+                    'Print dan scan semua dokumen lama',
+                    'Ignore legacy documents dan start fresh'
+                ],
+                correct: 0
+            },
+
+            // True/False Questions (10)
+            {
+                type: 'truefalse',
+                question: 'Track Changes feature dapat menampilkan siapa yang melakukan perubahan dan kapan perubahan tersebut dilakukan, bahkan setelah dokumen di-save dan dibuka kembali.',
+                correct: true
+            },
+            {
+                type: 'truefalse',
+                question: 'Mail Merge hanya dapat digunakan dengan data source dari Excel, tidak dapat menggunakan database Access atau sumber data lainnya.',
+                correct: false
+            },
+            {
+                type: 'truefalse',
+                question: 'Section Breaks memungkinkan penggunaan header dan footer yang berbeda dalam satu dokumen yang sama.',
+                correct: true
+            },
+            {
+                type: 'truefalse',
+                question: 'Styles yang dibuat dalam satu dokumen otomatis tersedia untuk semua dokumen baru yang dibuat selanjutnya.',
+                correct: false
+            },
+            {
+                type: 'truefalse',
+                question: 'Cross-reference akan otomatis update ketika nomor halaman atau heading yang direferensikan berubah.',
+                correct: true
+            },
+            {
+                type: 'truefalse',
+                question: 'Document Protection dapat mengizinkan editing di bagian tertentu sambil melindungi bagian lain dalam dokumen yang sama.',
+                correct: true
+            },
+            {
+                type: 'truefalse',
+                question: 'Macro yang dibuat dalam Word dapat dijalankan di aplikasi Office lainnya seperti Excel dan PowerPoint tanpa modifikasi.',
+                correct: false
+            },
+            {
+                type: 'truefalse',
+                question: 'Compare Documents feature dapat mendeteksi perbedaan formatting selain perbedaan text content.',
+                correct: true
+            },
+            {
+                type: 'truefalse',
+                question: 'AutoRecover file selalu identik 100% dengan versi terakhir yang di-save secara manual.',
+                correct: false
+            },
+            {
+                type: 'truefalse',
+                question: 'Citation dan Bibliography yang dibuat menggunakan Reference Manager akan otomatis update jika style citation diubah.',
+                correct: true
+            },
+
+            // Matching Questions (10)
+            {
+                type: 'matching',
+                question: 'Cocokkan fitur Word dengan fungsi utamanya dalam konteks produktivitas kerja:',
+                leftItems: [
+                    'Mail Merge',
+                    'Track Changes',
+                    'Content Controls',
+                    'Document Inspector',
+                    'Compatibility Checker'
+                ],
+                rightItems: [
+                    'Menghapus metadata dan informasi tersembunyi',
+                    'Membuat form yang dapat diisi dengan validasi',
+                    'Mengidentifikasi elemen yang tidak kompatibel dengan versi lama',
+                    'Monitoring dan reviewing perubahan dalam kolaborasi',
+                    'Otomatisasi pembuatan dokumen dengan data variable'
+                ],
+                correct: [4, 3, 1, 0, 2] // indices of rightItems that match leftItems
+            },
+            {
+                type: 'matching',
+                question: 'Cocokkan skenario masalah dengan solusi feature yang tepat:',
+                leftItems: [
+                    'Dokumen 200 halaman dengan inkonsistensi format',
+                    'Kolaborasi tim dengan banyak revisi',
+                    'Form survey yang perlu diisi banyak responden',
+                    'Dokumen dengan informasi sensitif untuk sharing',
+                    'Template surat untuk personalisasi massal'
+                ],
+                rightItems: [
+                    'Document Protection dengan restricted editing',
+                    'Mail Merge dengan data source',
+                    'Styles Management dan Format Consistency',
+                    'Content Controls dengan Form Protection',
+                    'Track Changes dengan Comments system'
+                ],
+                correct: [2, 4, 3, 0, 1]
+            },
+            {
+                type: 'matching',
+                question: 'Cocokkan aspek quality assurance dengan tool verifikasi yang sesuai:',
+                leftItems: [
+                    'Konsistensi terminologi teknis',
+                    'Accessibility compliance',
+                    'Version control integrity',
+                    'Cross-platform compatibility',
+                    'Security dan privacy'
+                ],
+                rightItems: [
+                    'Document Comparison dan Track Changes',
+                    'Document Inspector dan Remove Personal Information',
+                    'Accessibility Checker dan Alt Text validation',
+                    'AutoCorrect dan Custom Dictionary',
+                    'Compatibility Mode dan Format Checker'
+                ],
+                correct: [3, 2, 0, 4, 1]
+            },
+            {
+                type: 'matching',
+                question: 'Cocokkan advanced technique dengan use case yang optimal:',
+                leftItems: [
+                    'VBA Macros',
+                    'Building Blocks Gallery',
+                    'Master Documents',
+                    'Compare Three Documents',
+                    'Digital Signatures'
+                ],
+                rightItems: [
+                    'Verifikasi authenticity dan non-repudiation',
+                    'Reusable content components dan templates',
+                    'Complex automation dan custom functions',
+                    'Managing large documents dengan subdocuments',
+                    'Three-way merge dalam version control'
+                ],
+                correct: [2, 1, 3, 4, 0]
+            },
+            {
+                type: 'matching',
+                question: 'Cocokkan optimization strategy dengan performance benefit:',
+                leftItems: [
+                    'Image compression',
+                    'Style-based formatting',
+                    'Section breaks usage',
+                    'Reference management',
+                    'Auto-save configuration'
+                ],
+                rightItems: [
+                    'Reduced file size dan faster loading',
+                    'Consistent formatting dan easy maintenance',
+                    'Data protection dan recovery assurance',
+                    'Automatic updates dan citation accuracy',
+                    'Independent formatting zones dalam satu dokumen'
+                ],
+                correct: [0, 1, 4, 3, 2]
+            }
+        ];
+
+        let selectedQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let timer = 30 * 60; // 30 minutes in seconds
+        let timerInterval;
+        let studentData = {};
+
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const startBtn = document.getElementById('startBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const finishBtn = document.getElementById('finishBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const timerElement = document.getElementById('timer');
+        const currentQuestionElement = document.getElementById('currentQuestion');
+        const questionContainer = document.getElementById('questionContainer');
+
+        // Custom Alert Function
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-purple-600 rounded" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Initialize quiz
+        function initQuiz() {
+            // Validate student data
+            const name = document.getElementById('studentName').value.trim();
+            const studentClass = document.getElementById('studentClass').value.trim();
+            
+            if (!name || !studentClass) {
+                showCustomAlert('Mohon lengkapi nama dan kelas sebelum memulai kuis.');
+                return;
+            }
+            
+            // Save student data
+            studentData = {
+                name: name,
+                class: studentClass,
+                startTime: new Date().toLocaleString('id-ID')
+            };
+            
+            // Randomly select 20 questions from the bank
+            selectedQuestions = getRandomQuestions(questionBank, 20);
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            timer = 30 * 60;
+            
+            // Show quiz screen
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            
+            // Start timer
+            startTimer();
+            
+            // Show first question
+            showQuestion();
+        }
+
+        function getRandomQuestions(bank, count) {
+            const shuffled = [...bank].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timer--;
+                updateTimerDisplay();
+                
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timer / 60);
+            const seconds = timer % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function showQuestion() {
+            const question = selectedQuestions[currentQuestionIndex];
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            
+            let html = `<h3 class="text-lg font-semibold mb-4">Soal ${currentQuestionIndex + 1}</h3>`;
+            html += `<p class="mb-6 text-gray-700 dark:text-gray-300">${question.question}</p>`;
+            
+            if (question.type === 'multiple') {
+                html += '<div class="space-y-3">';
+                question.options.forEach((option, index) => {
+                    const letter = String.fromCharCode(65 + index); // A, B, C, D, E
+                    const checked = userAnswers[currentQuestionIndex] === index ? 'checked' : '';
+                    html += `
+                        <label class="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+                            <input type="radio" name="question${currentQuestionIndex}" value="${index}" ${checked} class="text-primary focus:ring-primary">
+                            <span class="font-medium">${letter}.</span>
+                            <span>${option}</span>
+                        </label>
+                    `;
+                });
+                html += '</div>';
+            } else if (question.type === 'truefalse') {
+                const trueChecked = userAnswers[currentQuestionIndex] === true ? 'checked' : '';
+                const falseChecked = userAnswers[currentQuestionIndex] === false ? 'checked' : '';
+                html += `
+                    <div class="space-y-3">
+                        <label class="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+                            <input type="radio" name="question${currentQuestionIndex}" value="true" ${trueChecked} class="text-primary focus:ring-primary">
+                            <span class="font-medium">Benar</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+                            <input type="radio" name="question${currentQuestionIndex}" value="false" ${falseChecked} class="text-primary focus:ring-primary">
+                            <span class="font-medium">Salah</span>
+                        </label>
+                    </div>
+                `;
+            } else if (question.type === 'matching') {
+                html += '<div class="grid md:grid-cols-2 gap-6">';
+                html += '<div><h4 class="font-semibold mb-3">Kolom A:</h4><div class="space-y-2">';
+                question.leftItems.forEach((item, index) => {
+                    html += `<div class="p-2 bg-blue-50 dark:bg-blue-900 rounded">${index + 1}. ${item}</div>`;
+                });
+                html += '</div></div>';
+                
+                html += '<div><h4 class="font-semibold mb-3">Kolom B:</h4><div class="space-y-2">';
+                question.rightItems.forEach((item, index) => {
+                    const letter = String.fromCharCode(97 + index); // a, b, c, d, e
+                    html += `<div class="p-2 bg-green-50 dark:bg-green-900 rounded">${letter}. ${item}</div>`;
+                });
+                html += '</div></div>';
+                html += '</div>';
+                
+                html += '<div class="mt-6"><h4 class="font-semibold mb-3">Jawaban Anda:</h4>';
+                html += '<div class="grid gap-3">';
+                question.leftItems.forEach((_, index) => {
+                    const savedAnswer = userAnswers[currentQuestionIndex] ? userAnswers[currentQuestionIndex][index] : '';
+                    html += `
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8">${index + 1}.</span>
+                            <select name="match${currentQuestionIndex}_${index}" class="flex-1 p-2 border rounded text-base dark:bg-gray-700 dark:border-gray-600">
+                                <option value="">Pilih jawaban...</option>
+                                ${question.rightItems.map((item, rightIndex) => {
+                                    const letter = String.fromCharCode(97 + rightIndex);
+                                    const selected = savedAnswer === rightIndex ? 'selected' : '';
+                                    return `<option value="${rightIndex}" ${selected}>${letter}. ${item}</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                    `;
+                });
+                html += '</div></div>';
+            }
+            
+            questionContainer.innerHTML = html;
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.style.display = currentQuestionIndex === selectedQuestions.length - 1 ? 'none' : 'inline-block';
+            finishBtn.style.display = currentQuestionIndex === selectedQuestions.length - 1 ? 'inline-block' : 'none';
+        }
+
+        function saveAnswer() {
+            const question = selectedQuestions[currentQuestionIndex];
+            
+            if (question.type === 'multiple') {
+                const selected = document.querySelector(`input[name="question${currentQuestionIndex}"]:checked`);
+                if (selected) {
+                    userAnswers[currentQuestionIndex] = parseInt(selected.value);
+                }
+            } else if (question.type === 'truefalse') {
+                const selected = document.querySelector(`input[name="question${currentQuestionIndex}"]:checked`);
+                if (selected) {
+                    userAnswers[currentQuestionIndex] = selected.value === 'true';
+                }
+            } else if (question.type === 'matching') {
+                const answers = [];
+                question.leftItems.forEach((_, index) => {
+                    const select = document.querySelector(`select[name="match${currentQuestionIndex}_${index}"]`);
+                    if (select && select.value !== '') {
+                        answers[index] = parseInt(select.value);
+                    }
+                });
+                if (answers.length > 0) {
+                    userAnswers[currentQuestionIndex] = answers;
+                }
+            }
+        }
+
+        function calculateScore() {
+            let correctAnswers = 0;
+            let totalQuestions = selectedQuestions.length;
+            
+            selectedQuestions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                
+                if (question.type === 'multiple' || question.type === 'truefalse') {
+                    if (userAnswer === question.correct) {
+                        correctAnswers++;
+                    }
+                } else if (question.type === 'matching') {
+                    if (userAnswer && Array.isArray(userAnswer)) {
+                        let matchCorrect = true;
+                        for (let i = 0; i < question.correct.length; i++) {
+                            if (userAnswer[i] !== question.correct[i]) {
+                                matchCorrect = false;
+                                break;
+                            }
+                        }
+                        if (matchCorrect) {
+                            correctAnswers++;
+                        }
+                    }
+                }
+            });
+            
+            return {
+                correct: correctAnswers,
+                total: totalQuestions,
+                percentage: Math.round((correctAnswers / totalQuestions) * 100)
+            };
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            saveAnswer(); // Save current answer before finishing
+            
+            const score = calculateScore();
+            
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            document.getElementById('scoreDisplay').textContent = `${score.percentage}%`;
+            
+            // Save results to Google Spreadsheet
+            saveResultsToSpreadsheet(score);
+            
+            let resultText = '';
+            let analysisText = '';
+            let recommendedTopics = '';
+            
+            if (score.percentage >= 90) {
+                resultText = 'Excellent! Pemahaman Anda sangat baik.';
+                analysisText = 'Anda telah menguasai konsep-konsep tingkat tinggi dalam Aplikasi Pengolah Kata dengan sangat baik. Kemampuan analisis, evaluasi, dan aplikasi konsep Anda sudah optimal.';
+                recommendedTopics = 'Lanjutkan dengan memperdalam: Advanced VBA Macros, Document Security & Digital Rights Management, Enterprise Document Workflow Solutions.';
+            } else if (score.percentage >= 80) {
+                resultText = 'Very Good! Anda memiliki pemahaman yang baik.';
+                analysisText = 'Pemahaman Anda terhadap fitur-fitur lanjutan sudah baik, namun masih ada beberapa area yang bisa ditingkatkan untuk mencapai tingkat expert.';
+                recommendedTopics = 'Fokus pembelajaran: Mail Merge Advanced Techniques, Document Collaboration & Version Control, Form Design dengan Content Controls, Cross-reference & Citation Management.';
+            } else if (score.percentage >= 70) {
+                resultText = 'Good! Masih ada ruang untuk improvement.';
+                analysisText = 'Anda sudah memahami konsep dasar dengan baik, tetapi perlu memperkuat pemahaman pada fitur-fitur tingkat menengah dan aplikasinya dalam skenario nyata.';
+                recommendedTopics = 'Pelajari lebih lanjut: Styles & Formatting Management, Track Changes & Comments, Basic Mail Merge, Document Protection & Security, Table & Layout Design.';
+            } else if (score.percentage >= 60) {
+                resultText = 'Fair. Perlu belajar lebih giat lagi.';
+                analysisText = 'Pemahaman dasar sudah ada, namun masih banyak konsep fundamental yang perlu diperkuat. Fokus pada penguasaan fitur-fitur essential terlebih dahulu.';
+                recommendedTopics = 'Materi penting untuk dipelajari: Header & Footer Management, Page Layout & Formatting, Insert Objects (Images, Tables, Charts), Find & Replace Functions, Basic Document Navigation.';
+            } else {
+                resultText = 'Needs Improvement. Silakan pelajari kembali materinya.';
+                analysisText = 'Perlu pemahaman ulang terhadap konsep-konsep dasar Aplikasi Pengolah Kata. Disarankan untuk mempelajari fundamental terlebih dahulu sebelum ke materi lanjutan.';
+                recommendedTopics = 'Mulai dari dasar: Interface & Menu Navigation, Basic Text Formatting (Font, Paragraph, Alignment), Page Setup & Margins, Save & Export Functions, Basic Editing Tools (Copy, Paste, Undo/Redo).';
+            }
+            
+            const finishTime = new Date().toLocaleString('id-ID');
+            const timeUsed = 30 - Math.floor(timer / 60);
+            const secondsUsed = 60 - (timer % 60);
+            
+            document.getElementById('resultDetails').innerHTML = `
+                <div class="bg-white dark:bg-gray-700 rounded-lg p-4 mb-4 text-left">
+                    <h3 class="font-semibold text-lg mb-2">📋 Data Siswa:</h3>
+                    <p><strong>Nama:</strong> ${studentData.name}</p>
+                    <p><strong>Kelas:</strong> ${studentData.class}</p>
+                    <p><strong>Waktu Mulai:</strong> ${studentData.startTime}</p>
+                    <p><strong>Waktu Selesai:</strong> ${finishTime}</p>
+                </div>
+                <div class="bg-white dark:bg-gray-700 rounded-lg p-4 mb-4 text-left">
+                    <h3 class="font-semibold text-lg mb-2">🎯 Hasil Kuis:</h3>
+                    <p class="text-xl mb-2">${resultText}</p>
+                    <p><strong>Jawaban Benar:</strong> ${score.correct} dari ${score.total} soal</p>
+                    <p><strong>Waktu yang digunakan:</strong> ${timeUsed} menit ${secondsUsed} detik</p>
+                    <p><strong>Persentase:</strong> ${score.percentage}%</p>
+                </div>
+                <div class="bg-blue-50 dark:bg-blue-900 rounded-lg p-4 mb-4 text-left">
+                    <h3 class="font-semibold text-lg mb-2">📊 Analisis Pembelajaran:</h3>
+                    <p class="mb-3">${analysisText}</p>
+                </div>
+                <div class="bg-green-50 dark:bg-green-900 rounded-lg p-4 text-left">
+                    <h3 class="font-semibold text-lg mb-2">📚 Rekomendasi Materi Pembelajaran:</h3>
+                    <p class="mb-2"><strong>Yang perlu dipelajari lebih lanjut:</strong></p>
+                    <p class="text-sm bg-white dark:bg-gray-800 p-3 rounded border-l-4 border-primary">${recommendedTopics}</p>
+                    <div class="mt-3 text-sm">
+                        <p><strong>💡 Tips Belajar:</strong></p>
+                        <ul class="list-disc list-inside mt-1 space-y-1">
+                            <li>Praktikkan langsung setiap fitur yang dipelajari</li>
+                            <li>Buat project nyata untuk menerapkan konsep</li>
+                            <li>Diskusikan dengan teman atau guru jika ada kesulitan</li>
+                            <li>Gunakan help documentation dan tutorial online</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Function to save results to Google Spreadsheet
+        function saveResultsToSpreadsheet(score) {
+            const finishTime = new Date();
+            const startTime = new Date(studentData.startTime);
+            const timeUsed = 30 - Math.floor(timer / 60);
+            const secondsUsed = 60 - (timer % 60);
+            const durationMinutes = timeUsed + (secondsUsed / 60);
+            
+            const data = {
+                timestamp: finishTime.toLocaleString('id-ID'),
+                nama: studentData.name,
+                kelas: studentData.class,
+                waktu_mulai: studentData.startTime,
+                waktu_selesai: finishTime.toLocaleString('id-ID'),
+                jawaban_benar: score.correct,
+                total_soal: score.total,
+                persentase: score.percentage,
+                durasi_menit: Math.round(durationMinutes * 100) / 100,
+                kategori: score.percentage >= 90 ? 'Excellent' : 
+                         score.percentage >= 80 ? 'Very Good' : 
+                         score.percentage >= 70 ? 'Good' : 
+                         score.percentage >= 60 ? 'Fair' : 'Needs Improvement'
+            };
+            
+            // Send data to Google Apps Script
+            fetch('https://script.google.com/macros/s/AKfycbyDwIs4Ai7oU76as3LVg0kYZmKxbpLrT-tybkKQCPLLkQL6mY7vc4JYHxpSYXqZ31Bw/exec', {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                console.log('Results saved to spreadsheet successfully');
+            })
+            .catch(error => {
+                console.error('Error saving to spreadsheet:', error);
+                // Optional: Show user-friendly message
+                // showCustomAlert('Data berhasil disimpan secara lokal, namun gagal tersinkronisasi dengan server.');
+            });
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', initQuiz);
+        
+        prevBtn.addEventListener('click', () => {
+            saveAnswer();
+            currentQuestionIndex--;
+            showQuestion();
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            saveAnswer();
+            currentQuestionIndex++;
+            showQuestion();
+        });
+        
+        finishBtn.addEventListener('click', finishQuiz);
+        
+        restartBtn.addEventListener('click', () => {
+            clearInterval(timerInterval);
+            startScreen.classList.remove('hidden');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
