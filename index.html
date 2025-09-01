@@ -826,8 +826,12 @@
             }
             
             const finishTime = new Date().toLocaleString('id-ID');
-            const timeUsed = 30 - Math.floor(timer / 60);
-            const secondsUsed = 60 - (timer % 60);
+            
+            // Use the same calculation as in saveResultsToSpreadsheet
+            const totalTimeInSeconds = 30 * 60;
+            const timeUsedInSeconds = totalTimeInSeconds - timer;
+            const timeUsed = Math.floor(timeUsedInSeconds / 60);
+            const secondsUsed = timeUsedInSeconds % 60;
             
             document.getElementById('resultDetails').innerHTML = `
                 <div class="bg-white dark:bg-gray-700 rounded-lg p-4 mb-4 text-left">
@@ -868,10 +872,15 @@
         // Function to save results to Google Spreadsheet
         function saveResultsToSpreadsheet(score) {
             const finishTime = new Date();
-            const startTime = new Date(studentData.startTime);
-            const timeUsed = 30 - Math.floor(timer / 60);
-            const secondsUsed = 60 - (timer % 60);
-            const durationMinutes = timeUsed + (secondsUsed / 60);
+            
+            // Calculate duration correctly
+            const totalTimeInSeconds = 30 * 60; // 30 minutes = 1800 seconds
+            const timeUsedInSeconds = totalTimeInSeconds - timer;
+            const durationMinutes = Math.round((timeUsedInSeconds / 60) * 100) / 100;
+            
+            // Calculate display time for result screen
+            const displayMinutes = Math.floor(timeUsedInSeconds / 60);
+            const displaySeconds = timeUsedInSeconds % 60;
             
             const data = {
                 timestamp: finishTime.toLocaleString('id-ID'),
@@ -882,7 +891,7 @@
                 jawaban_benar: score.correct,
                 total_soal: score.total,
                 persentase: score.percentage,
-                durasi_menit: Math.round(durationMinutes * 100) / 100,
+                durasi_menit: durationMinutes,
                 kategori: score.percentage >= 90 ? 'Excellent' : 
                          score.percentage >= 80 ? 'Very Good' : 
                          score.percentage >= 70 ? 'Good' : 
